@@ -4,6 +4,8 @@ How 12 AI models rate India's Prime Ministers.
 
 Each model picks its own 10 criteria and weights, then scores nine PMs (everyone who served at least a year) from 0 to 100. Three runs per model, on high effort, in a clean environment with no web, no memory and a plain system prompt. Run in November 2026.
 
+> A window into the political views of different models. Some care most about the economy, others put freedom first, and it's fascinating to see whether a model's country of origin shapes its answers.
+
 ## Rankings
 
 ![How each model ranks the nine Prime Ministers](images/rankings.png)
