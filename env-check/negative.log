@@ -1,0 +1,4 @@
+caught | Claude, email re-injected | leak: userEmail, <username>, <email domain>; wrong effort: low, low
+caught | Hydrogen, coding rules + restart notice | leak: <final_answer_accuracy>, subagents and background tasks have been stopped
+caught | Hydrogen, restart notice only | leak: subagents and background tasks have been stopped
+caught | Neon record claimed as Hydrogen | leak: subagents and background tasks have been stopped; wrong model: ; wrong effort: 

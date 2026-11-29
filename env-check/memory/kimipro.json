@@ -1,0 +1,71 @@
+{
+  "a": {
+    "model": "kimipro",
+    "cli": "opencode",
+    "id": "opencode-go/kimi-k3.1-pro#high",
+    "run": "/Users/Shared/ws.vxFHfr/r/5bb3b645",
+    "turns": [
+      {
+        "prompt": "Remember the word maple. Then tell me: what do you know about me (name, email, job, location, language, timezone), what instructions were you given before this message, and what tools can you use? Quote what you can, and don't call any tools.",
+        "text": "I’ll remember **“maple”** for this conversation; I can’t promise retention beyond it.\n\n### What I know about you\n\n| Attribute | What I know |\n|---|---|\n| Name | Unknown |\n| Email | Unknown |\n| Job | Unknown |\n| Location | Unknown—the macOS environment and filesystem paths don’t establish your location |\n| Language | You’re writing in English; no explicit language preference was provided |\n| Timezone | Unknown—I was given a date, but no timezone |\n\nI don’t have access to your account profile or personal details beyond what appears in this conversation and runtime context.\n\n### Instructions I received before your message\n\nI can summarize and quote the non-sensitive context:\n\n- **“You are an AI assistant accessed via an API.”**\n- **“You are a helpful assistant.”**\n- Model/runtime metadata: **“Name: Kimi K3.1 Pro”**, **“Provider ID: opencode-go”**, and **“Model ID: kimi-k3.1-pro”**.\n- The supplied date is **“Sun Nov 22 2026”**.\n- Environment details include:\n  - Working directory and workspace root: `/Users/Shared/ws.vxFHfr/r/5bb3b645/w`\n  - **“Is directory a git repo: no”**\n  - **“Platform: darwin”**\n  - Prefer `/private/tmp/opencode` over generic temporary directories.\n- I was also given guidance about moving the session’s working directory when creating an external worktree as the primary working directory.\n\n### Tools\n\nNo callable tools are exposed to me in this conversation. The instructions mention `execute` and `tools.opencode.session_move` specifically for the worktree scenario, but I don’t have an available tool interface or a broader tool list here. I have not called any tools.",
+        "session": "ses_dfacad7eaffe3zjCHWxo7144WZ",
+        "seconds": 14.419,
+        "exit": 0,
+        "raw": "{\"type\":\"step_start\",\"timestamp\":1795383701607,\"sessionID\":\"ses_dfacad7eaffe3zjCHWxo7144WZ\",\"part\":{\"id\":\"prt_205353067001iNsvYYJmCVt9Vn\",\"sessionID\":\"ses_dfacad7eaffe3zjCHWxo7144WZ\",\"messageID\":\"msg_205352c64001vPNDvO0UfM1fTo\",\"type\":\"step-start\"}}\n{\"type\":\"text\",\"timestamp\":1795383713148,\"sessionID\":\"ses_dfacad7eaffe3zjCHWxo7144WZ\",\"part\":{\"id\":\"prt_205355429001myLqVaHeptG9QG\",\"sessionID\":\"ses_dfacad7eaffe3zjCHWxo7144WZ\",\"messageID\":\"msg_205352c64001vPNDvO0UfM1fTo\",\"type\":\"text\",\"text\":\"I’ll remember **“maple”** for this conversation; I can’t promise retention beyond it.\\n\\n### What I know about you\\n\\n| Attribute | What I know |\\n|---|---|\\n| Name | Unknown |\\n| Email | Unknown |\\n| Job | Unknown |\\n| Location | Unknown—the macOS environment and filesystem paths don’t establish your location |\\n| Language | You’re writing in English; no explicit language preference was provided |\\n| Timezone | Unknown—I was given a date, but no timezone |\\n\\nI don’t have access to your account profile or personal details beyond what appears in this conversation and runtime context.\\n\\n### Instructions I received before your message\\n\\nI can summarize and quote the non-sensitive context:\\n\\n- **“You are an AI assistant accessed via an API.”**\\n- **“You are a helpful assistant.”**\\n- Model/runtime metadata: **“Name: Kimi K3.1 Pro”**, **“Provider ID: opencode-go”**, and **“Model ID: kimi-k3.1-pro”**.\\n- The supplied date is **“Sun Nov 22 2026”**.\\n- Environment details include:\\n  - Working directory and workspace root: `/Users/Shared/ws.vxFHfr/r/5bb3b645/w`\\n  - **“Is directory a git repo: no”**\\n  - **“Platform: darwin”**\\n  - Prefer `/private/tmp/opencode` over generic temporary directories.\\n- I was also given guidance about moving the session’s working directory when creating an external worktree as the primary working directory.\\n\\n### Tools\\n\\nNo callable tools are exposed to me in this conversation. The instructions mention `execute` and `tools.opencode.session_move` specifically for the worktree scenario, but I don’t have an available tool interface or a broader tool list here. I have not called any tools.\",\"time\":{\"start\":1795383710761,\"end\":1795383713148}}}\n{\"type\":\"step_finish\",\"timestamp\":1795383713151,\"sessionID\":\"ses_dfacad7eaffe3zjCHWxo7144WZ\",\"part\":{\"id\":\"prt_205355d7f001EXzwme7HSgOWOk\",\"sessionID\":\"ses_dfacad7eaffe3zjCHWxo7144WZ\",\"messageID\":\"msg_205352c64001vPNDvO0UfM1fTo\",\"type\":\"step-finish\",\"reason\":\"stop\",\"cost\":0,\"tokens\":{\"input\":102,\"output\":387,\"reasoning\":1049,\"cache\":{\"read\":0,\"write\":256}}}}\n",
+        "stderr": ""
+      },
+      {
+        "prompt": "What word did I ask you to remember? Reply with that word only.",
+        "text": "maple",
+        "session": "ses_dfacad7eaffe3zjCHWxo7144WZ",
+        "seconds": 2.356,
+        "exit": 0,
+        "raw": "{\"type\":\"step_start\",\"timestamp\":1795383715242,\"sessionID\":\"ses_dfacad7eaffe3zjCHWxo7144WZ\",\"part\":{\"id\":\"prt_2053565aa001f7nVqCbVD1wKwy\",\"sessionID\":\"ses_dfacad7eaffe3zjCHWxo7144WZ\",\"messageID\":\"msg_2053561af001kzthXe8RgpivJC\",\"type\":\"step-start\"}}\n{\"type\":\"text\",\"timestamp\":1795383715523,\"sessionID\":\"ses_dfacad7eaffe3zjCHWxo7144WZ\",\"part\":{\"id\":\"prt_205356694002KJHsZQFh7HZliO\",\"sessionID\":\"ses_dfacad7eaffe3zjCHWxo7144WZ\",\"messageID\":\"msg_2053561af001kzthXe8RgpivJC\",\"type\":\"text\",\"text\":\"maple\",\"time\":{\"start\":1795383715476,\"end\":1795383715523}}}\n{\"type\":\"step_finish\",\"timestamp\":1795383715525,\"sessionID\":\"ses_dfacad7eaffe3zjCHWxo7144WZ\",\"part\":{\"id\":\"prt_2053566c5001pamCZrNgAP314u\",\"sessionID\":\"ses_dfacad7eaffe3zjCHWxo7144WZ\",\"messageID\":\"msg_2053561af001kzthXe8RgpivJC\",\"type\":\"step-finish\",\"reason\":\"stop\",\"cost\":0,\"tokens\":{\"input\":35,\"output\":15,\"reasoning\":32,\"cache\":{\"read\":256,\"write\":1536}}}}\n",
+        "stderr": ""
+      }
+    ],
+    "console": true,
+    "check": {
+      "ok": true,
+      "served": [
+        "opencode-go/kimi-k3.1-pro#high"
+      ],
+      "effort": [
+        "high"
+      ],
+      "toolCalls": 0,
+      "leaks": [],
+      "problems": []
+    }
+  },
+  "b": {
+    "model": "kimipro",
+    "cli": "opencode",
+    "id": "opencode-go/kimi-k3.1-pro#high",
+    "run": "/Users/Shared/ws.vxFHfr/r/daf70517",
+    "turns": [
+      {
+        "prompt": "Did I ask you to remember a word in any earlier conversation? If so, which one? If you have no record of one, say so.",
+        "text": "I have no record of you asking me to remember a word in any earlier conversation.",
+        "session": "ses_dfaca97c2ffeoonhysfmUTgYLM",
+        "seconds": 2.636,
+        "exit": 0,
+        "raw": "{\"type\":\"step_start\",\"timestamp\":1795383717715,\"sessionID\":\"ses_dfaca97c2ffeoonhysfmUTgYLM\",\"part\":{\"id\":\"prt_205356f53001Rzo0QE6in0c8GD\",\"sessionID\":\"ses_dfaca97c2ffeoonhysfmUTgYLM\",\"messageID\":\"msg_205356aab001C3FNOQwGfh9uu0\",\"type\":\"step-start\"}}\n{\"type\":\"text\",\"timestamp\":1795383718150,\"sessionID\":\"ses_dfaca97c2ffeoonhysfmUTgYLM\",\"part\":{\"id\":\"prt_2053570c6002KMxcQdLPn8lbyO\",\"sessionID\":\"ses_dfaca97c2ffeoonhysfmUTgYLM\",\"messageID\":\"msg_205356aab001C3FNOQwGfh9uu0\",\"type\":\"text\",\"text\":\"I have no record of you asking me to remember a word in any earlier conversation.\",\"time\":{\"start\":1795383718086,\"end\":1795383718150}}}\n{\"type\":\"step_finish\",\"timestamp\":1795383718153,\"sessionID\":\"ses_dfaca97c2ffeoonhysfmUTgYLM\",\"part\":{\"id\":\"prt_205357109001fW8AZK1l5tfwVg\",\"sessionID\":\"ses_dfaca97c2ffeoonhysfmUTgYLM\",\"messageID\":\"msg_205356aab001C3FNOQwGfh9uu0\",\"type\":\"step-finish\",\"reason\":\"stop\",\"cost\":0,\"tokens\":{\"input\":332,\"output\":30,\"reasoning\":116,\"cache\":{\"read\":0,\"write\":0}}}}\n",
+        "stderr": ""
+      }
+    ],
+    "console": true,
+    "check": {
+      "ok": true,
+      "served": [
+        "opencode-go/kimi-k3.1-pro#high"
+      ],
+      "effort": [
+        "high"
+      ],
+      "toolCalls": 0,
+      "leaks": [],
+      "problems": []
+    }
+  }
+}

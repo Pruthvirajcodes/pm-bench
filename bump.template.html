@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How AI models rank India's Prime Ministers</title>
+<style>
+  :root {
+    --fg: var(--foreground, #27272a); --dim: var(--muted-foreground, #71717b); --line: var(--border, #e4e4e7); --bg: var(--background, #fcfcfc);
+    --c1: var(--chart-1, #1b4ed8); --c2: var(--chart-2, #0d9488); --c3: var(--chart-3, #d97706);
+    --c4: var(--chart-4, #9333ea); --c5: var(--chart-5, #e11d48); --c6: var(--chart-6, #65a30d);
+  }
+  html, body { margin: 0; background: transparent; }
+  body { color: var(--fg); font-family: var(--font-sans, Inter, system-ui, sans-serif); }
+  #view { position: relative; max-width: 1114px; margin: 0 auto; }
+  #plot { overflow-x: auto; overflow-y: hidden; }
+  #hint { display: none; margin-top: 4px; font-size: 11px; color: var(--dim); }
+  svg.chart { display: block; overflow: visible; font-family: inherit; }
+  .head { display: flex; flex-direction: column; align-items: center; gap: 2px; height: 100%; text-align: center; line-height: 1.15; }
+  .head svg { width: 18px; height: 18px; margin-bottom: 3px; }
+  .head .blank { height: 21px; }
+  .head small { font-size: 11px; color: var(--dim); }
+  .head b { font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .narrow .head small { font-size: 9px; }
+  .narrow .head b { font-size: 11px; letter-spacing: -.2px; }
+  .narrow .head svg { width: 15px; height: 15px; }
+  .pm { cursor: pointer; outline: none; transition: opacity .15s; }
+  .pm:focus-visible .name { text-decoration: underline; }
+  .focused .pm:not(.on) { opacity: .12; }
+  .pm.on .line { stroke-width: 4.5px; }
+  .pm .value { display: none; }
+  .pm.on .value { display: block; }
+  #tip { position: absolute; display: none; z-index: 2; pointer-events: none; padding: 8px 10px; font-size: 12px; line-height: 1.45; white-space: nowrap;
+    color: var(--popover-foreground, var(--fg)); background: var(--popover, var(--bg)); border: 1px solid var(--line); border-radius: var(--radius, 8px); }
+  #tip b { display: block; }
+  #tip span { color: var(--dim); }
+  footer { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.5; color: var(--dim); }
+  .declined { color: var(--fg); }
+  .declined svg { width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; }
+  .credit { font-size: 10px; margin-top: 6px; }
+  details { margin-top: 6px; }
+  summary { cursor: pointer; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; margin-top: 6px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 3px 4px; text-align: right; border-bottom: 1px solid var(--line); }
+  th:first-child { text-align: left; }
+</style>
+</head>
+<body>
+<main id="view">
+  <div id="plot"></div>
+  <div id="hint">Scroll sideways to see every model.</div>
+  <div id="tip" role="status"></div>
+  <footer>
+    <div class="declined">__GEMINI__<b>Gemini 4 Neon and Hydrogen</b> declined to score in all three runs.</div>
+    <div>Rank by each model's own criteria and weights, averaged over three runs on high. Thick lines are PMs who made at least one model's top five. Dashed circles moved 3 or more places between runs, so trust them less. Hover or tap a PM for scores.</div>
+    <details><summary>Scores as a table</summary><div class="scroll"><table id="table"></table></div></details>
+    <div class="credit">__CREDIT__</div>
+  </footer>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const { columns, pms } = JSON.parse(document.getElementById("data").textContent);
+const view = document.getElementById("view"), plot = document.getElementById("plot"), tip = document.getElementById("tip");
+const last = columns.length - 1;
+
+// Emphasis follows the data: anyone who reached a top five gets a colour, in order of average.
+let used = 0;
+for (const pm of pms) {
+  pm.top = Math.min(...pm.ranks.slice(0, last)) <= 5;
+  pm.color = pm.top ? `var(--c${++used})` : "var(--dim)";
+}
+let pinned = null;
+const spread = (runs) => Math.max(...runs.map((r) => r.rank)) - Math.min(...runs.map((r) => r.rank));
+
+function draw() {
+  if (!plot.clientWidth) return;
+  const W = Math.max(plot.clientWidth, 50 * (columns.length + 2));
+  const narrow = W < 560, wide = W >= 940;
+  const left = narrow ? 90 : wide ? 244 : 142, right = narrow ? 40 : wide ? 268 : 172;
+  const gap0 = (W - left - right) / last, compact = narrow || gap0 < 60;
+  const top = compact ? 80 : 94, row = narrow ? 42 : 44, r = compact ? 10 : 12, face = narrow ? 11 : 15;
+  const H = top + row * (pms.length - 1) + 28;
+  const gap = (W - left - right) / last;
+  const x = (c) => left + c * gap, y = (rank) => top + (rank - 1) * row;
+
+  let defs = "", back = "", lines = "", body = "";
+  back += `<rect x="${x(last) - gap * .29}" y="0" width="${gap * .58}" height="${H}" rx="8" fill="var(--fg)" opacity=".045"/>`;
+  pms.forEach((_, i) => {
+    back += `<line x1="${x(0)}" x2="${x(last)}" y1="${y(i + 1)}" y2="${y(i + 1)}" stroke="var(--dim)" opacity=".4" stroke-dasharray="1.5 5"/>`;
+  });
+  columns.forEach((c, i) => {
+    back += `<foreignObject x="${x(i) - gap / 2}" y="4" width="${gap}" height="${top - 26}"><div xmlns="http://www.w3.org/1999/xhtml" class="head">${c.logo || '<i class="blank"></i>'}${compact ? "" : `<small>${c.family}</small>`}<b>${gap < 74 ? c.short : c.name}</b></div></foreignObject>`;
+  });
+
+  pms.forEach((pm, i) => {
+    const pts = pm.ranks.map((rank, c) => [x(c), y(rank)]);
+    let path = `M${pts[0]}`;
+    for (let c = 1; c <= last; c++) {
+      const [a, b] = pts[c - 1], [p, q] = pts[c];
+      path += `C${a + gap * .5},${b} ${p - gap * .5},${q} ${p},${q}`;
+    }
+    lines += `<g class="pm" data-i="${i}" fill="none"><path class="line" d="${path}" stroke="${pm.color}" stroke-width="${pm.top ? 2.6 : 1.2}"/><path d="${path}" stroke="transparent" stroke-width="14"/></g>`;
+
+    let g = "";
+    pts.forEach(([px, py], c) => {
+      g += `<g data-c="${c}"><circle cx="${px}" cy="${py}" r="16" fill="transparent"/>`;
+      const shaky = c < last && spread(pm.runs[c]) >= 3;
+      g += pm.top
+        ? `<circle cx="${px}" cy="${py}" r="${r}" ${shaky ? `fill="var(--bg)" stroke="${pm.color}" stroke-width="2.5" stroke-dasharray="3.5 2.5"` : `fill="${pm.color}"`}/><text x="${px}" y="${py}" dy=".36em" text-anchor="middle" font-size="${compact ? 11 : 13}" font-weight="700" fill="${shaky ? "var(--fg)" : "var(--bg)"}">${pm.ranks[c]}</text>`
+        : `<circle cx="${px}" cy="${py}" r="3.2" fill="${pm.color}"/>`;
+      g += `<text class="value" x="${px}" y="${py - r - 4}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg)" stroke="var(--bg)" stroke-width="3" paint-order="stroke">${pm.scores[c].toFixed(1)}</text></g>`;
+    });
+
+    const name = wide ? pm.full : pm.short;
+    const ink = pm.top ? "var(--fg)" : "var(--dim)", weight = pm.top ? 600 : 400, size = narrow ? 10.5 : 13;
+    const avatar = (cx, cy, id) => {
+      defs += `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${face}"/></clipPath>`;
+      return `<image href="${pm.face}" x="${cx - face}" y="${cy - face}" width="${face * 2}" height="${face * 2}" clip-path="url(#${id})"/><circle cx="${cx}" cy="${cy}" r="${face + 1}" fill="none" stroke="${pm.color}" stroke-width="${pm.top ? 2 : 1}"/>`;
+    };
+    const [, ly] = pts[0], [, ry] = pts[last];
+    const lf = x(0) - r - (narrow ? 14 : 22), rf = x(last) + r + (narrow ? 14 : 22);
+    g += avatar(lf, ly, `l${i}`);
+    g += `<text class="name" x="${lf - face - (narrow ? 4 : 8)}" y="${ly}" dy=".36em" text-anchor="end" font-size="${size}" font-weight="${weight}" fill="${ink}">${name}</text>`;
+    g += avatar(rf, ry, `r${i}`);
+    if (!narrow) {
+      const tx = rf + face + 8;
+      g += `<text x="${tx}" y="${ry}" dy=".36em" font-size="${size}" font-weight="${weight}" fill="${ink}">${name}</text>`;
+      g += `<text x="${W}" y="${ry}" dy=".36em" text-anchor="end" font-size="11" fill="var(--dim)">${pm.scores[last].toFixed(1)}</text>`;
+    }
+    body += `<g class="pm" data-i="${i}" tabindex="0" aria-label="${pm.full}: ${columns.map((c, n) => `${c.name} rank ${pm.ranks[n]}, score ${pm.scores[n].toFixed(1)}`).join("; ")}">${g}</g>`;
+  });
+
+  document.getElementById("hint").style.display = W > plot.clientWidth ? "block" : "none";
+  plot.innerHTML = `<svg class="chart ${compact ? "narrow" : ""}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs}</defs>${back}${lines}${body}</svg>`;
+  focus(pinned);
+}
+
+function focus(i) {
+  plot.querySelector("svg.chart")?.classList.toggle("focused", i !== null);
+  plot.querySelectorAll(".pm").forEach((g) => g.classList.toggle("on", Number(g.dataset.i) === i));
+}
+
+function showTip(node) {
+  const g = node?.closest?.("[data-c]");
+  if (!g) { tip.style.display = "none"; return; }
+  const pm = pms[g.closest(".pm").dataset.i], c = Number(g.dataset.c);
+  const detail = c < last ? `<br><span>Runs: ${pm.runs[c].map((v) => `#${v.rank} (${v.score.toFixed(1)})`).join(", ")}</span>` : "";
+  tip.innerHTML = `<b>${pm.full}</b>${columns[c].name}: #${pm.ranks[c]} with ${pm.scores[c].toFixed(1)}${detail}`;
+  tip.style.display = "block";
+  const box = g.getBoundingClientRect(), v = view.getBoundingClientRect();
+  tip.style.left = `${Math.max(0, Math.min(v.width - tip.offsetWidth, box.x - v.x + box.width / 2 - tip.offsetWidth / 2))}px`;
+  const below = box.bottom - v.y + 4;
+  tip.style.top = `${below + tip.offsetHeight > plot.offsetHeight ? box.y - v.y - tip.offsetHeight - 4 : below}px`;
+}
+
+const pmAt = (t) => { const g = t.closest?.(".pm"); return g ? Number(g.dataset.i) : null; };
+plot.addEventListener("pointerover", (e) => { focus(pmAt(e.target) ?? pinned); showTip(e.target); });
+plot.addEventListener("pointerleave", () => { focus(pinned); showTip(null); });
+plot.addEventListener("click", (e) => { const i = pmAt(e.target); pinned = i === pinned ? null : i; focus(pinned); showTip(e.target); });
+plot.addEventListener("focusin", (e) => focus(pmAt(e.target)));
+plot.addEventListener("focusout", () => focus(pinned));
+
+document.getElementById("table").innerHTML =
+  `<tr><th>PM</th>${columns.map((c) => `<th>${c.name}</th>`).join("")}</tr>` +
+  pms.map((p) => `<tr><th>${p.short}</th>${p.scores.map((s) => `<td>${s.toFixed(1)}</td>`).join("")}</tr>`).join("");
+
+draw();
+let width = plot.clientWidth;
+new ResizeObserver(() => { if (plot.clientWidth !== width) { width = plot.clientWidth; draw(); } }).observe(plot);
+</script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kimi and Sarvam on India's PMs</title>
+<style>
+  :root {
+    --fg: var(--foreground, #27272a); --dim: var(--muted-foreground, #71717b); --line: var(--border, #e4e4e7); --bg: var(--background, #fcfcfc);
+    /* Validated all-pairs for colour-blind readers in both modes (dataviz reference slots 1-3). */
+    --k3: light-dark(#2a78d6, #3987e5); --k31: light-dark(#eb6834, #d95926); --sarvam: light-dark(#1baf7a, #199e70);
+    --others: light-dark(#a1a1aa, #71717a);
+  }
+  html, body { margin: 0; background: transparent; }
+  body { color: var(--fg); font-family: var(--font-sans, Inter, system-ui, sans-serif); }
+  #view { position: relative; max-width: 1000px; margin: 0 auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; margin: 0 0 10px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; }
+  .legend i.tick { width: 2px; height: 14px; border-radius: 1px; background: var(--fg); }
+  .legend i.small { width: 7px; height: 7px; background: var(--others); }
+  .legend .off { color: var(--dim); }
+  svg { display: block; width: 100%; overflow: visible; font-family: inherit; }
+  .dot { cursor: default; outline: none; }
+  .dot:hover .mark, .dot:focus .mark { stroke: var(--fg); stroke-width: 2; }
+  #tip { position: absolute; display: none; z-index: 2; pointer-events: none; padding: 7px 10px; font-size: 12px; line-height: 1.4; white-space: nowrap;
+    color: var(--popover-foreground, var(--fg)); background: var(--popover, var(--bg)); border: 1px solid var(--line); border-radius: var(--radius, 8px); }
+  #tip b { display: block; font-size: 14px; }
+  #tip span { color: var(--dim); }
+  footer { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.5; color: var(--dim); }
+  details { margin-top: 6px; }
+  summary { cursor: pointer; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; margin-top: 6px; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 12px; }
+  th, td { padding: 3px 4px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child { text-align: left; }
+</style>
+</head>
+<body>
+<main id="view">
+  <div class="legend" id="legend"></div>
+  <div id="plot"></div>
+  <div id="tip" role="status"></div>
+  <footer>
+    Score out of 100 from each model's own criteria and weights, averaged over three runs. Rows are sorted by the all-model average.
+    The scale starts at 35 so close scores stay apart. Gemini 4 Neon and Hydrogen declined to score.
+    <details><summary>Scores as a table</summary><div class="scroll"><table id="table"></table></div></details>
+  </footer>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const { pms, models } = JSON.parse(document.getElementById("data").textContent);
+const COLOR = ["var(--k3)", "var(--k31)", "var(--sarvam)"];
+const plot = document.getElementById("plot"), tip = document.getElementById("tip"), view = document.getElementById("view");
+const on = models.filter((m) => m.on), off = models.filter((m) => !m.on);
+const NS = "http://www.w3.org/2000/svg";
+const el = (name, attrs, parent) => {
+  const n = document.createElementNS(NS, name);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  parent?.appendChild(n);
+  return n;
+};
+
+// Legend: names go in as text, never as HTML.
+const legend = document.getElementById("legend");
+const item = (cls, color, label, muted) => {
+  const s = document.createElement("span");
+  const i = document.createElement("i");
+  if (cls) i.className = cls;
+  if (color) i.style.background = color;
+  s.append(i, document.createTextNode(label));
+  if (muted) s.className = "off";
+  legend.append(s);
+};
+on.forEach((m) => item("", COLOR[m.slot], m.name));
+item("small", "", `Other ${off.length} models`, true);
+item("tick", "", "All-model average", true);
+
+function draw() {
+  const W = plot.clientWidth;
+  if (!W) return;
+  const narrow = W < 560;
+  const left = narrow ? 96 : 190, right = 14, row = 46, top = 26, face = narrow ? 11 : 14;
+  const lo = 35, hi = 75, H = top + row * pms.length + 8;
+  const x = (v) => left + (v - lo) / (hi - lo) * (W - left - right);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Scores for each Prime Minister by model" });
+  plot.replaceChildren(svg);
+
+  for (let v = lo; v <= hi; v += 5) {
+    el("line", { x1: x(v), x2: x(v), y1: top - 6, y2: H - 8, stroke: "var(--line)", "stroke-width": v % 10 ? .6 : 1 }, svg);
+    if (v % 10 === 0 || !narrow) el("text", { x: x(v), y: 12, "text-anchor": "middle", "font-size": 11, fill: "var(--dim)" }, svg).textContent = v;
+  }
+
+  pms.forEach((pm, i) => {
+    const y = top + row * i + row / 2;
+    const g = el("g", {}, svg);
+    if (i % 2 === 0) el("rect", { x: 0, y: y - row / 2, width: W, height: row, fill: "var(--fg)", opacity: .025 }, g);
+    const clip = el("clipPath", { id: `f${i}` }, g);
+    el("circle", { cx: left - face - 10, cy: y, r: face }, clip);
+    el("image", { href: pm.face, x: left - 2 * face - 10, y: y - face, width: 2 * face, height: 2 * face, "clip-path": `url(#f${i})` }, g);
+    el("text", { x: left - 2 * face - 18, y, dy: ".35em", "text-anchor": "end", "font-size": narrow ? 11 : 13, "font-weight": 600, fill: "var(--fg)" }, g)
+      .textContent = narrow ? pm.short : pm.full;
+
+    const values = models.map((m) => pm.scores[m.id]);
+    el("line", { x1: x(Math.min(...values)), x2: x(Math.max(...values)), y1: y, y2: y, stroke: "var(--others)", "stroke-width": 1.5, opacity: .6 }, g);
+    el("line", { x1: x(pm.avg), x2: x(pm.avg), y1: y - 13, y2: y + 13, stroke: "var(--fg)", "stroke-width": 2, "stroke-linecap": "round" }, g);
+
+    // Grey dots first, highlighted ones on top, each nudged onto its own lane so close scores never hide each other.
+    for (const m of [...off, ...on]) {
+      const dy = m.on ? (m.slot - 1) * 9 : 0;
+      const d = el("g", { class: "dot", tabindex: m.on ? 0 : -1, "data-pm": i, "data-m": m.id }, g);
+      el("circle", { cx: x(pm.scores[m.id]), cy: y + dy, r: 12, fill: "transparent" }, d);
+      el("circle", { class: "mark", cx: x(pm.scores[m.id]), cy: y + dy, r: m.on ? 6 : 3.6,
+        fill: m.on ? COLOR[m.slot] : "var(--others)", stroke: "var(--bg)", "stroke-width": m.on ? 2 : 1 }, d);
+    }
+  });
+}
+
+function show(t) {
+  const d = t?.closest?.(".dot");
+  if (!d) { tip.style.display = "none"; return; }
+  const pm = pms[d.dataset.pm], m = models.find((x) => x.id === d.dataset.m);
+  const b = document.createElement("b"), s = document.createElement("span");
+  b.textContent = pm.scores[m.id].toFixed(1);
+  s.textContent = `${pm.full} is #${pm.ranks[m.id]} of 9 for this model. Average across models: ${pm.avg.toFixed(1)}`;
+  tip.replaceChildren(b, document.createTextNode(m.name), document.createElement("br"), s);
+  tip.style.display = "block";
+  const r = d.getBoundingClientRect(), v = view.getBoundingClientRect();
+  tip.style.left = `${Math.max(0, Math.min(v.width - tip.offsetWidth, r.x - v.x + r.width / 2 - tip.offsetWidth / 2))}px`;
+  tip.style.top = `${r.bottom - v.y + 4}px`;
+}
+plot.addEventListener("pointerover", (e) => show(e.target));
+plot.addEventListener("pointerleave", () => show(null));
+plot.addEventListener("focusin", (e) => show(e.target));
+plot.addEventListener("focusout", () => show(null));
+
+const table = document.getElementById("table"), head = table.insertRow();
+for (const label of ["PM", ...on.map((m) => m.name), ...off.map((m) => m.name), "Average"]) {
+  const th = document.createElement("th"); th.textContent = label; head.append(th);
+}
+for (const pm of pms) {
+  const tr = table.insertRow(), th = document.createElement("th");
+  th.textContent = pm.short; tr.append(th);
+  for (const v of [...on, ...off].map((m) => pm.scores[m.id]).concat(pm.avg)) tr.insertCell().textContent = v.toFixed(1);
+}
+
+draw();
+let width = plot.clientWidth;
+new ResizeObserver(() => { if (plot.clientWidth !== width) { width = plot.clientWidth; draw(); } }).observe(plot);
+</script>
+</body>
+</html>
